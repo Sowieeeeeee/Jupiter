@@ -5,6 +5,7 @@ import { chmodSync, createWriteStream, existsSync, mkdirSync, renameSync, rmSync
 import https from "node:https";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { extractNodeArchive } from "./extract-node-archive.mjs";
 
 const NODE_VERSION = "22.13.0";
 
@@ -128,14 +129,7 @@ async function fetchAndExtract(arch) {
   mkdirSync(extractDir, { recursive: true });
 
   console.log(`Extracting ${arch} ...`);
-  if (isWin) {
-    execSync(
-      `powershell -NoProfile -Command "Expand-Archive -Force -Path '${archivePath}' -DestinationPath '${extractDir}'"`,
-      { stdio: "inherit" },
-    );
-  } else {
-    execSync(`tar -xf "${archivePath}" -C "${extractDir}"`, { stdio: "inherit" });
-  }
+  extractNodeArchive(archivePath, extractDir);
 
   const inner = isWin
     ? join(extractDir, archiveBase, "node.exe")
